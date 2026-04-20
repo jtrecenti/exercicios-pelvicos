@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#d96c9a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Exercícios Pélvicos</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <main id="app">
+
+    <!-- HOME -->
+    <section id="screen-home" class="screen active">
+      <header class="home-header">
+        <div class="logo">🌸</div>
+        <h1>Exercícios Pélvicos</h1>
+        <p class="subtitle">Protocolo de Jessica Gomes · Crefito 198480-F</p>
+      </header>
+
+      <div class="card daily-tracker" id="daily-tracker">
+        <div class="tracker-label">Sessões hoje</div>
+        <div class="tracker-dots" id="tracker-dots">
+          <span class="dot" data-idx="0"></span>
+          <span class="dot" data-idx="1"></span>
+        </div>
+        <div class="tracker-hint">Meta: 2 sessões por dia</div>
+      </div>
+
+      <div class="card protocol">
+        <h2>Como funciona</h2>
+        <p>São 3 blocos (15s · 10s · 5s). Em cada bloco você faz 3 exercícios seguidos:</p>
+        <ol>
+          <li><strong>Contração leve</strong> — metade da força</li>
+          <li><strong>Contração forte</strong> — força máxima</li>
+          <li><strong>Contrai e solta</strong> — rápidas</li>
+        </ol>
+        <p class="hint">O app guia você com áudio, vibração e contagem visual.</p>
+      </div>
+
+      <button id="btn-start" class="btn btn-primary big">Iniciar sessão</button>
+      <button id="btn-settings" class="btn btn-ghost">Ajustes</button>
+    </section>
+
+    <!-- EXERCISE -->
+    <section id="screen-exercise" class="screen">
+      <div class="ex-topbar">
+        <button id="btn-stop" class="btn-icon" aria-label="Voltar">✕</button>
+        <div class="ex-progress-wrap">
+          <div class="ex-progress-info">
+            <span id="ex-block-info">Bloco 1 de 3</span>
+            <span id="ex-elapsed">0:00</span>
+          </div>
+          <div class="ex-progress-bar"><div id="ex-progress-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="ex-body">
+        <div class="phase-label" id="phase-label">Prepare-se</div>
+
+        <div class="force-visual" id="force-visual">
+          <div class="force-track">
+            <div class="force-fill" id="force-fill"></div>
+            <div class="force-marker half" title="Metade"></div>
+          </div>
+          <div class="force-labels">
+            <span>0</span><span>½</span><span>máx</span>
+          </div>
+        </div>
+
+        <div class="timer-big" id="timer-big">15</div>
+        <div class="timer-unit" id="timer-unit">segundos</div>
+
+        <div class="pulse-indicator" id="pulse-indicator" hidden>
+          <div class="pulse-word" id="pulse-word">CONTRAI</div>
+          <div class="pulse-count"><span id="pulse-current">0</span> / <span id="pulse-total">15</span></div>
+        </div>
+
+        <div class="next-up" id="next-up">Próximo: —</div>
+      </div>
+
+      <div class="ex-controls">
+        <button id="btn-pause" class="btn btn-secondary big">Pausar</button>
+      </div>
+    </section>
+
+    <!-- COMPLETE -->
+    <section id="screen-complete" class="screen">
+      <div class="complete-inner">
+        <div class="celebrate">🌸</div>
+        <h1>Sessão concluída!</h1>
+        <p id="complete-stats" class="complete-stats">Bom trabalho.</p>
+        <div id="complete-tracker" class="card daily-tracker">
+          <div class="tracker-label">Sessões hoje</div>
+          <div class="tracker-dots" id="tracker-dots-complete">
+            <span class="dot" data-idx="0"></span>
+            <span class="dot" data-idx="1"></span>
+          </div>
+        </div>
+        <button id="btn-home" class="btn btn-primary big">Voltar ao início</button>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="screen">
+      <div class="settings-inner">
+        <header class="settings-header">
+          <button id="btn-settings-close" class="btn-icon" aria-label="Fechar">←</button>
+          <h1>Ajustes</h1>
+        </header>
+
+        <div class="card">
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Duração da sessão</div>
+              <div class="setting-desc">Por quantos minutos repetir o ciclo</div>
+            </div>
+            <select id="set-duration">
+              <option value="180">3 min</option>
+              <option value="300" selected>5 min</option>
+              <option value="420">7 min</option>
+              <option value="600">10 min</option>
+              <option value="0">1 ciclo só</option>
+            </select>
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Descanso entre exercícios</div>
+              <div class="setting-desc">Tempo de pausa antes do próximo</div>
+            </div>
+            <select id="set-rest">
+              <option value="3">3 s</option>
+              <option value="5" selected>5 s</option>
+              <option value="8">8 s</option>
+              <option value="10">10 s</option>
+            </select>
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Velocidade dos pulsos</div>
+              <div class="setting-desc">"Contrai e solta" — duração de cada repetição</div>
+            </div>
+            <select id="set-pulse">
+              <option value="1.5">Rápido (1,5 s)</option>
+              <option value="2" selected>Normal (2 s)</option>
+              <option value="2.5">Lento (2,5 s)</option>
+            </select>
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Som</div>
+              <div class="setting-desc">Bips nas transições</div>
+            </div>
+            <input type="checkbox" id="set-sound" checked />
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Vibração</div>
+              <div class="setting-desc">No celular, quando disponível</div>
+            </div>
+            <input type="checkbox" id="set-vibrate" checked />
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Voz</div>
+              <div class="setting-desc">Anuncia o próximo exercício</div>
+            </div>
+            <input type="checkbox" id="set-voice" checked />
+          </label>
+        </div>
+
+        <button id="btn-reset-today" class="btn btn-ghost">Zerar sessões de hoje</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
