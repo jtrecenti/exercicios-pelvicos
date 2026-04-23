@@ -3,8 +3,9 @@
 
   // ---------- Config / defaults ----------
   const DEFAULTS = {
-    duration: 300,      // total session duration in seconds (0 = one cycle only)
-    rest: 5,            // rest between exercises (seconds)
+    duration: 0,        // total session duration in seconds (0 = one cycle only)
+    rest: 5,            // rest between exercises within a block (seconds)
+    blockRest: 30,      // rest between blocks and between cycles (seconds)
     pulseDur: 2,        // seconds per rep for "contrai e solta"
     sound: true,
     vibrate: true,
@@ -50,6 +51,11 @@
       const s = JSON.parse(localStorage.getItem(STORAGE.settings) || '{}');
       state.settings = { ...DEFAULTS, ...s };
     } catch { state.settings = { ...DEFAULTS }; }
+    // Duration options were simplified; coerce legacy values to the closest new option.
+    const validDurations = [0, 600, 900];
+    if (!validDurations.includes(state.settings.duration)) {
+      state.settings.duration = DEFAULTS.duration;
+    }
   }
   function saveSettings() {
     localStorage.setItem(STORAGE.settings, JSON.stringify(state.settings));
@@ -92,7 +98,7 @@
   // ---------- Cycle generator ----------
   // Builds one full cycle from the PDF protocol.
   function buildCycle() {
-    const { rest, pulseDur } = state.settings;
+    const { rest, blockRest, pulseDur } = state.settings;
     const blocks = [15, 10, 5];
     const phases = [];
     phases.push({ type: 'prep', duration: 3, label: 'Prepare-se' });
@@ -103,7 +109,8 @@
       phases.push({ type: 'rest', duration: rest, label: 'Descanso', nextPreview: 'Contrai e solta' });
       phases.push({ type: 'pulse', reps: n, repDuration: pulseDur, label: 'Contrai e solta', block: i + 1, step: 3 });
       if (i < blocks.length - 1) {
-        phases.push({ type: 'rest', duration: rest, label: 'Descanso', nextPreview: 'Contração leve' });
+        const nextN = blocks[i + 1];
+        phases.push({ type: 'rest', long: true, duration: blockRest, label: 'Descanso entre blocos', nextPreview: `Bloco ${i + 2} · ${nextN}s` });
       }
     });
     return phases;
@@ -238,7 +245,7 @@
     if (p.block) {
       $('ex-block-info').textContent = `Bloco ${p.block} de 3 · ${blockDurationLabel(p.block)}`;
     } else if (p.type === 'rest') {
-      $('ex-block-info').textContent = 'Descanso';
+      $('ex-block-info').textContent = p.long ? 'Descanso longo' : 'Descanso';
     } else {
       $('ex-block-info').textContent = 'Prepare-se';
     }
@@ -303,12 +310,14 @@
         vibrate([50, 50, 80]);
         speak(`Contrai e solta, ${p.reps} vezes`);
         break;
-      case 'rest':
+      case 'rest': {
         beep(360, 0.35, 0.22, 'sine');
         vibrate(120);
-        if (p.nextPreview) speak(`Descanso. Em seguida: ${p.nextPreview}`);
-        else speak('Descanso');
+        const prefix = p.long ? `Descanso de ${p.duration} segundos` : 'Descanso';
+        if (p.nextPreview) speak(`${prefix}. Em seguida: ${p.nextPreview}`);
+        else speak(prefix);
         break;
+      }
     }
   }
 
@@ -419,11 +428,18 @@
       const target = state.settings.duration;
       const done = target === 0 ? true : sessionElapsed >= target;
       if (done) return finishSession();
-      // start next cycle (skip the initial "prep" for repeated cycles)
-      state.phaseIdx = 1; // skip prep on subsequent cycles
+      // Start next cycle, but first run a longer rest between cycles.
+      // We repurpose index 0 (originally "prep") as a cycle-rest phase so the
+      // engine runs it naturally on the next advance.
+      state.cycle[0] = {
+        type: 'rest',
+        long: true,
+        duration: state.settings.blockRest,
+        label: 'Descanso entre ciclos',
+        nextPreview: 'Contração leve',
+      };
+      state.phaseIdx = 0;
       state.phaseStartAt = performance.now();
-      // insert a short rest between cycles for comfort
-      // (we just restart into the first exercise of block 1)
     }
     enterPhase();
   }
@@ -489,6 +505,7 @@
   function applySettingsToUI() {
     $('set-duration').value = String(state.settings.duration);
     $('set-rest').value = String(state.settings.rest);
+    $('set-block-rest').value = String(state.settings.blockRest);
     $('set-pulse').value = String(state.settings.pulseDur);
     $('set-sound').checked = state.settings.sound;
     $('set-vibrate').checked = state.settings.vibrate;
@@ -497,6 +514,7 @@
   function bindSettingsInputs() {
     $('set-duration').addEventListener('change', (e) => { state.settings.duration = Number(e.target.value); saveSettings(); });
     $('set-rest').addEventListener('change',     (e) => { state.settings.rest = Number(e.target.value); saveSettings(); });
+    $('set-block-rest').addEventListener('change', (e) => { state.settings.blockRest = Number(e.target.value); saveSettings(); });
     $('set-pulse').addEventListener('change',    (e) => { state.settings.pulseDur = Number(e.target.value); saveSettings(); });
     $('set-sound').addEventListener('change',    (e) => { state.settings.sound = e.target.checked; saveSettings(); if (e.target.checked) { ensureAudio(); beep(660, 0.1); } });
     $('set-vibrate').addEventListener('change',  (e) => { state.settings.vibrate = e.target.checked; saveSettings(); if (e.target.checked) vibrate(60); });

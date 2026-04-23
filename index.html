@@ -39,7 +39,7 @@
           <li><strong>Contração forte</strong> — força máxima</li>
           <li><strong>Contrai e solta</strong> — rápidas</li>
         </ol>
-        <p class="hint">O app guia você com áudio, vibração e contagem visual.</p>
+        <p class="hint">Entre um bloco e outro, ~30s de descanso. O app guia com áudio, vibração e contagem visual.</p>
       </div>
 
       <button id="btn-start" class="btn btn-primary big">Iniciar sessão</button>
@@ -120,24 +120,35 @@
               <div class="setting-desc">Por quantos minutos repetir o ciclo</div>
             </div>
             <select id="set-duration">
-              <option value="180">3 min</option>
-              <option value="300" selected>5 min</option>
-              <option value="420">7 min</option>
-              <option value="600">10 min</option>
-              <option value="0">1 ciclo só</option>
+              <option value="0" selected>1 ciclo só</option>
+              <option value="600">2 ciclos (~10 min)</option>
+              <option value="900">3 ciclos (~15 min)</option>
             </select>
           </label>
 
           <label class="setting-row">
             <div>
               <div class="setting-title">Descanso entre exercícios</div>
-              <div class="setting-desc">Tempo de pausa antes do próximo</div>
+              <div class="setting-desc">Pausa curta dentro do bloco</div>
             </div>
             <select id="set-rest">
               <option value="3">3 s</option>
               <option value="5" selected>5 s</option>
               <option value="8">8 s</option>
               <option value="10">10 s</option>
+            </select>
+          </label>
+
+          <label class="setting-row">
+            <div>
+              <div class="setting-title">Descanso entre blocos</div>
+              <div class="setting-desc">Pausa maior entre 15s → 10s → 5s e entre ciclos</div>
+            </div>
+            <select id="set-block-rest">
+              <option value="20">20 s</option>
+              <option value="30" selected>30 s</option>
+              <option value="45">45 s</option>
+              <option value="60">60 s</option>
             </select>
           </label>
 
